@@ -122,11 +122,7 @@ pub fn nativeOpenRemote(mut env: JNIEnv, _: JClass, url: JString, auth_token: JS
         let url = env.get_string(&url)?;
         let auth_token = env.get_string(&auth_token)?;
 
-        let connector = hyper_rustls::HttpsConnectorBuilder::new()
-            .with_webpki_roots()
-            .https_or_http()
-            .enable_http1()
-            .build();
+        let connector = libsql::tls::HttpsConnector::with_webpki_roots();
 
         Ok(RT.block_on(
             Builder::new_remote(url.into(), auth_token.into())
@@ -163,11 +159,7 @@ pub fn nativeOpenEmbeddedReplica(
                 .read_your_writes(read_your_writes != 0);
 
         let db = if with_webpki != 0 {
-            let connector = hyper_rustls::HttpsConnectorBuilder::new()
-                .with_webpki_roots()
-                .https_or_http()
-                .enable_http1()
-                .build();
+            let connector = libsql::tls::HttpsConnector::with_webpki_roots();
             db.connector(connector)
         } else {
             db
